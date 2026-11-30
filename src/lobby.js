@@ -17,8 +17,10 @@ import {
   checkSignupForm,
   requestSignupCode,
   createVerifiedAccount,
+  requestPasswordResetCode,
+  confirmPasswordReset,
 } from './auth.js';
-import { showSignupCodeScreen, hideVerifyScreen } from './verify-email.js';
+import { showSignupCodeScreen, showPasswordResetScreen, hideVerifyScreen } from './verify-email.js';
 import {
   searchUserByPseudo,
   sendFriendRequest,
@@ -320,6 +322,22 @@ loginForm.addEventListener('submit', async (e) => {
   } catch (error) {
     authError.textContent = friendlyAuthError(error);
   }
+});
+
+// « Mot de passe oublié ? » sous le formulaire de connexion : tout se passe dans le jeu (code par
+// mail, nouveau mot de passe), sans passer par un lien externe.
+const forgotPasswordButton = document.createElement('button');
+forgotPasswordButton.type = 'button';
+forgotPasswordButton.className = 'link-button';
+forgotPasswordButton.textContent = 'Mot de passe oublié ?';
+loginForm.appendChild(forgotPasswordButton);
+forgotPasswordButton.addEventListener('click', () => {
+  authError.textContent = '';
+  showPasswordResetScreen({
+    initialEmail: document.getElementById('login-email').value,
+    onRequest: (email) => requestPasswordResetCode(email),
+    onConfirm: ({ email, code, password }) => confirmPasswordReset({ email, code, password }),
+  });
 });
 
 signupForm.addEventListener('submit', async (e) => {

@@ -109,6 +109,22 @@ export function friendlyAuthError(error) {
   return map[error.code] || error.message;
 }
 
+// Mot de passe oublié, entièrement dans le jeu (aucun lien externe) : le serveur envoie un code
+// par mail, puis change le mot de passe quand le bon code est saisi (usage unique).
+// La réponse est la même que l'adresse soit inscrite ou non (on ne révèle pas qui a un compte).
+export function requestPasswordResetCode(email) {
+  return postJson('/auth/reset/request-code', { email: String(email).trim() });
+}
+
+export async function confirmPasswordReset({ email, code, password }) {
+  await postJson('/auth/reset/confirm', {
+    email: String(email).trim(),
+    code: String(code).trim(),
+    password,
+  });
+  return signIn(String(email).trim(), password); // mot de passe changé : on connecte directement
+}
+
 // --- Appels au serveur de jeu (inscription) ------------------------------------------
 function serverBase() {
   return (import.meta.env.VITE_REALTIME_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
